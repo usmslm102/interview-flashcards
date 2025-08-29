@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Web Dev Flashcards — HTML • CSS • JS • jQuery</title>
+  <style>
+    :root{--bg:#0b1220;--card:#071021;--muted:#94a3b8;--accent:#60a5fa;--ok:#16a34a;--bad:#ef4444}
+    *{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial,'Noto Sans',sans-serif;background:#0f172a;color:#e2e8f0;display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow-x:hidden}
+    header{padding:24px 16px 8px;text-align:center;width:100%}
+    h1{margin:0;font-size:clamp(20px,5vw,36px)}
+    .subtitle{opacity:.8;margin:.5rem 0 0;font-size:clamp(14px,2.5vw,16px);padding:0 16px}
+    .controls{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;align-items:center;padding:12px 16px;width:100%;max-width:600px}
+    select,button,label.checkbox{background:#111827;color:#e5e7eb;border:1px solid #334155;border-radius:8px;padding:10px 12px;font-size:14px;min-height:44px;touch-action:manipulation}
+    button{cursor:pointer;min-width:80px;transition:background-color 0.2s}
+    button:hover,button:focus{background:#1f2937}
+    button:active{transform:translateY(1px)}
+    button.secondary{background:#0b1220}
+    button.secondary:hover,button.secondary:focus{background:#1e293b}
+    button.success{background:#14532d}
+    button.success:hover,button.success:focus{background:#166534}
+    button.danger{background:#7f1d1d}
+    button.danger:hover,button.danger:focus{background:#991b1b}
+    .stats{display:flex;gap:1rem;margin:6px 0 10px;opacity:.9;flex-wrap:wrap;justify-content:center;padding:0 16px}
+    .hidden{display:none}
+    main{display:flex;flex:1;align-items:center;justify-content:center;width:100%;padding:16px;min-height:400px}
+    .card{width:min(820px,calc(100vw - 32px));height:min(400px,60vh);perspective:1000px;outline:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+    .card .inner{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+    .card.flipped .inner{transform:rotateY(180deg)}
+    .card .front,.card .back{position:absolute;inset:0;padding:20px;border-radius:14px;border:1px solid #334155;background:linear-gradient(180deg,#0b1220,#0f172a);backface-visibility:hidden;display:flex;align-items:flex-start;justify-content:flex-start;text-align:left;line-height:1.45;font-size:clamp(15px,2.2vw,18px);overflow-y:auto;cursor:pointer}
+    .card .back{transform:rotateY(180deg);background:linear-gradient(180deg,#0c1a2b,#0f172a)}
+    .actions{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;padding:16px;width:100%;max-width:600px}
+    footer{opacity:.7;font-size:.9rem;padding:0 0 16px;text-align:center;padding:0 16px 16px}
+    .mobile-tip{display:none}
+    kbd{background:#111827;border:1px solid #334155;border-bottom-width:2px;border-radius:6px;padding:2px 6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+    code{background:#111827;border:1px solid #334155;border-radius:4px;padding:2px 6px;font-family:ui-monospace,Menlo,Consolas,monospace;color:#60a5fa;font-size:0.9em}
+    .card ul{margin:8px 0;padding-left:20px}
+    .card li{margin:4px 0;line-height:1.4}
+    .card strong{color:#60a5fa}
+    
+    /* Mobile-specific styles */
+    @media (max-width:768px){
+      .mobile-tip{display:block}
+      .card{height:min(350px,50vh)}
+      .card .front,.card .back{padding:16px;font-size:16px}
+      .controls{gap:.5rem;padding:8px 12px}
+      select,button,label.checkbox{padding:12px;font-size:16px}
+      .stats{gap:.75rem;font-size:14px}
+      footer{font-size:12px}
+      footer p:first-child{display:none}
+      kbd{font-size:11px;padding:1px 4px}
+    }
+    
+    @media (max-width:480px){
+      .card{height:min(320px,45vh)}
+      .card .front,.card .back{padding:12px;font-size:15px}
+      .controls{flex-direction:column;align-items:stretch;gap:.5rem}
+      .controls > *{width:100%;text-align:center}
+      .actions{flex-direction:column;align-items:stretch;gap:.5rem;padding:12px}
+      .actions button{width:100%;padding:14px}
+      .stats{flex-direction:column;gap:.25rem;text-align:center}
+      h1{font-size:24px}
+      .subtitle{font-size:14px}
+    }
+    
+    @media (max-width:640px){.card{height:320px}}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Web Dev Flashcards</h1>
+    <p class="subtitle">Practice 20 interview questions per topic. Flip, mark correct/incorrect, and track progress.</p>
+  </header>
+
+  <section class="controls">
+    <label for="topic">Topic:</label>
+    <select id="topic">
+      <option value="html">HTML</option>
+      <option value="css">CSS</option>
+      <option value="js">JavaScript Basics</option>
+      <option value="jquery">jQuery</option>
+    </select>
+
+    <label class="checkbox">
+      <input type="checkbox" id="shuffle" checked />
+      Shuffle
+    </label>
+
+    <button id="startBtn">Start</button>
+    <button id="resetBtn" class="secondary">Reset Stats</button>
+  </section>
+
+  <section id="stats" class="stats hidden">
+    <div><strong>Card:</strong> <span id="counter">0 / 0</span></div>
+    <div><strong>Correct:</strong> <span id="correct">0</span></div>
+    <div><strong>Streak:</strong> <span id="streak">0</span></div>
+  </section>
+
+  <main>
+    <div id="card" class="card hidden" tabindex="0" aria-live="polite">
+      <div class="inner">
+        <div class="front" id="question">Question</div>
+        <div class="back" id="answer">Answer</div>
+      </div>
+    </div>
+  </main>
+
+  <section class="actions hidden" id="actions">
+    <button id="showBtn">Show Answer (Space)</button>
+    <button id="correctBtn" class="success">I knew it (✔)</button>
+    <button id="wrongBtn" class="danger">Not yet (✖)</button>
+    <button id="nextBtn" class="secondary">Next (→)</button>
+  </section>
+
+  <footer>
+    <p>Desktop: Press <kbd>Space</kbd> to flip, <kbd>→</kbd> Next, <kbd>1</kbd> Correct, <kbd>2</kbd> Wrong.</p>
+    <p class="mobile-tip">Mobile: Tap to flip, swipe right for next, swipe left to flip.</p>
+  </footer>
+
+  <script>
+    // QUESTIONS
+    const QUESTIONS = {
+      html:[
+        {q: "What is the difference between block-level and inline elements? Give two examples of each.", a: "Block-level elements start on a new line and take full width available:<ul><li><code>&lt;div&gt;</code></li><li><code>&lt;section&gt;</code></li></ul>Inline elements flow within text and take only needed width:<ul><li><code>&lt;span&gt;</code></li><li><code>&lt;a&gt;</code></li></ul>"},
+        {q: "What are semantic HTML tags and why are they important?", a: "Tags that convey meaning/structure to browsers and assistive tech. Examples:<ul><li><code>&lt;header&gt;</code></li><li><code>&lt;nav&gt;</code></li><li><code>&lt;main&gt;</code></li><li><code>&lt;article&gt;</code></li><li><code>&lt;footer&gt;</code></li></ul>They improve accessibility, SEO, and maintainability."},
+        {q: "How do you include external CSS and JavaScript files in HTML?", a: "CSS via <code>&lt;link rel=\"stylesheet\" href=\"...\"&gt;</code> in <code>&lt;head&gt;</code><br><br>JS via <code>&lt;script src=\"...\"&gt;&lt;/script&gt;</code> usually before <code>&lt;/body&gt;</code> or with <code>defer</code> in <code>&lt;head&gt;</code>"},
+        {q: "What does the 'alt' attribute on <code>&lt;img&gt;</code> do?", a: "Provides alternative text for images:<ul><li>Used by screen readers for accessibility</li><li>Shown when image can't load</li><li>Helps with SEO</li></ul>"},
+        {q: "Explain the purpose of the <code>&lt;!DOCTYPE html&gt;</code> declaration.", a: "It tells the browser to use standards mode for HTML5, avoiding quirks-mode rendering."},
+        {q: "What are 'data-*' attributes used for?", a: "To store custom data on elements accessible via JS:<br><code>element.dataset.customName</code>"},
+        {q: "How do you create a form that submits with GET vs POST?", a: "Use <code>&lt;form method=\"get\"&gt;</code> or <code>&lt;form method=\"post\"&gt;</code><ul><li><strong>GET:</strong> appends data to URL</li><li><strong>POST:</strong> sends data in request body</li></ul>"},
+        {q: "What is the difference between <code>&lt;script defer&gt;</code> and <code>&lt;script async&gt;</code>?", a: "<ul><li><strong>defer:</strong> downloads in parallel but executes after HTML parsing</li><li><strong>async:</strong> downloads in parallel and executes as soon as ready (may break order)</li></ul>"},
+        {q: "How do you make an accessible button that triggers JS?", a: "Use a <code>&lt;button&gt;</code> element (not <code>&lt;div&gt;</code>) so it is:<ul><li>Keyboard accessible</li><li>Screen-reader friendly</li></ul>Then attach event listeners."},
+        {q: "When would you use <code>&lt;label&gt;</code> in forms and how do you associate it with an input?", a: "Use for accessible form controls. Associate via:<ul><li><code>for=\"inputId\"</code> attribute</li><li>Or by wrapping the input inside the label</li></ul>"},
+        {q: "What is the difference between <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code>, and <code>&lt;div&gt;</code>?", a: "<ul><li><code>&lt;section&gt;</code>: thematically grouped content</li><li><code>&lt;article&gt;</code>: self-contained piece that could stand alone</li><li><code>&lt;div&gt;</code>: generic container, no semantic meaning</li></ul>"},
+        {q: "How can you open a link in a new tab safely?", a: "Use <code>target=\"_blank\"</code> with <code>rel=\"noopener noreferrer\"</code> to avoid <code>window.opener</code> security issues."},
+        {q: "What is the purpose of the <code>lang</code> attribute on <code>&lt;html&gt;</code>?", a: "Indicates the document language for:<ul><li>Screen readers</li><li>Search engines</li></ul>Example: <code>&lt;html lang=\"en\"&gt;</code>"},
+        {q: "How do you embed a video in HTML5?", a: "Use <code>&lt;video controls src=\"...\"&gt;</code> or:<br><code>&lt;video&gt;&lt;source src=\"...\" type=\"video/mp4\"&gt;&lt;/video&gt;</code>"},
+        {q: "What are meta viewport tags used for?", a: "<code>&lt;meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"&gt;</code><br><br>Controls layout on mobile devices for responsive design."},
+        {q: "Explain the difference between <code>&lt;strong&gt;</code>/<code>&lt;em&gt;</code> and <code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>.", a: "<ul><li><code>&lt;strong&gt;</code>/<code>&lt;em&gt;</code>: convey semantic importance/emphasis</li><li><code>&lt;b&gt;</code>/<code>&lt;i&gt;</code>: purely presentational styling</li></ul>"},
+        {q: "How do you include a favicon?", a: "<code>&lt;link rel=\"icon\" href=\"/path/favicon.ico\"&gt;</code> in <code>&lt;head&gt;</code>"},
+        {q: "What is ARIA and when should you use it?", a: "Accessible Rich Internet Applications attributes add accessibility semantics when native HTML isn't enough.<br><br><strong>Best practice:</strong> Use sparingly, prefer native elements."},
+        {q: "How do you comment in HTML?", a: "<code>&lt;!-- comment text --&gt;</code>"},
+        {q: "What does the 'required' attribute do on inputs?", a: "Enables built-in browser validation that the field must be filled before submitting the form."}
+      ],
+      css:[
+        {q: "Explain the CSS box model.", a: "Each element has:<ul><li><strong>Content:</strong> the actual content</li><li><strong>Padding:</strong> space around content</li><li><strong>Border:</strong> surrounds padding</li><li><strong>Margin:</strong> space outside border</li></ul><code>width</code>/<code>height</code> apply to content box by default unless <code>box-sizing: border-box</code>"},
+        {q: "What's the difference between class and ID selectors?", a: "<ul><li><strong>IDs:</strong> unique per page, selected with <code>#id</code></li><li><strong>Classes:</strong> can be reused, selected with <code>.class</code></li></ul>"},
+        {q: "How does CSS specificity work?", a: "Priority order:<ul><li>Inline styles (highest)</li><li>IDs</li><li>Classes/attributes/pseudo-classes</li><li>Elements/pseudo-elements (lowest)</li></ul>Later rules of equal specificity win."},
+        {q: "What does <code>display: flex</code> do?", a: "Turns the element into a flex container for 1-dimensional layouts with properties like:<ul><li><code>justify-content</code></li><li><code>align-items</code></li><li><code>flex</code></li></ul>"},
+        {q: "How do media queries enable responsive design?", a: "<code>@media (max-width: 600px) { ... }</code><br><br>Applies CSS rules only under certain viewport conditions."},
+        {q: "Difference between relative, absolute, and fixed positioning.", a: "<ul><li><strong>relative:</strong> offsets from normal position</li><li><strong>absolute:</strong> positioned relative to nearest positioned ancestor</li><li><strong>fixed:</strong> positioned relative to viewport</li></ul>"},
+        {q: "What is the difference between margin and padding?", a: "<ul><li><strong>Padding:</strong> space inside the border (around content)</li><li><strong>Margin:</strong> space outside the border (from other elements)</li></ul>"},
+        {q: "What does <code>box-sizing: border-box</code> achieve?", a: "Makes <code>width</code>/<code>height</code> include padding and border, simplifying layout sizing calculations."},
+        {q: "How do you center a div horizontally and vertically using flexbox?", a: "On the parent container:<br><code>display: flex;<br>justify-content: center;<br>align-items: center;</code>"},
+        {q: "Explain CSS specificity values like 0,1,0.", a: "Specificity weights:<ul><li><strong>Inline:</strong> 1,0,0,0</li><li><strong>ID:</strong> 0,1,0,0</li><li><strong>Class/attr/pseudo-class:</strong> 0,0,1,0</li><li><strong>Element/pseudo-element:</strong> 0,0,0,1</li></ul>"},
+        {q: "What is a pseudo-class vs pseudo-element?", a: "<ul><li><strong>Pseudo-class:</strong> selects element state (e.g., <code>:hover</code>, <code>:focus</code>)</li><li><strong>Pseudo-element:</strong> selects part of element (e.g., <code>::before</code>, <code>::after</code>)</li></ul>"},
+        {q: "How do you create a CSS variable?", a: "Define: <code>:root { --brand: #0ea5e9; }</code><br><br>Use: <code>color: var(--brand);</code>"},
+        {q: "What is z-index and when does it work?", a: "Controls stacking order among positioned elements (<code>position</code> other than <code>static</code>) within stacking contexts."},
+        {q: "How can you import fonts?", a: "Methods:<ul><li>Use <code>@font-face</code></li><li>Link to Google Fonts in <code>&lt;head&gt;</code></li></ul>Then apply via <code>font-family</code>"},
+        {q: "Explain difference between rem and em units.", a: "<ul><li><strong>em:</strong> relative to current element's font-size</li><li><strong>rem:</strong> relative to root (<code>&lt;html&gt;</code>) font-size</li></ul>"},
+        {q: "How do you hide an element accessibly?", a: "Options:<ul><li><code>visibility: hidden</code> or <code>display: none</code> - hide visually</li><li>For screen-reader-only: use CSS that positions off-screen but keeps text accessible</li></ul>"},
+        {q: "What is the cascade in CSS?", a: "Final value determined by:<ul><li>Origin (user/author)</li><li>Importance (<code>!important</code>)</li><li>Specificity</li><li>Source order</li></ul>"},
+        {q: "How do you make an element into a grid container?", a: "<code>display: grid</code> with properties like:<ul><li><code>grid-template-columns</code></li><li><code>grid-template-rows</code></li><li><code>gap</code></li></ul>For 2-dimensional layouts."},
+        {q: "What does <code>object-fit: cover</code> do on images?", a: "Scales/crops an image to cover its container while preserving aspect ratio."},
+        {q: "How can you debug which CSS rule wins?", a: "Use browser dev tools:<ul><li>Inspect element</li><li>Check computed styles</li><li>Review rule sources and specificity</li></ul>"}
+      ],
+      js:[
+        {q: "Difference between <code>var</code>, <code>let</code>, and <code>const</code>?", a: "<ul><li><code>var</code>: function-scoped and hoisted</li><li><code>let</code>/<code>const</code>: block-scoped</li><li><code>const</code>: prevents reassignment</li></ul>"},
+        {q: "What are primitive types in JS?", a: "<ul><li><code>string</code></li><li><code>number</code></li><li><code>bigint</code></li><li><code>boolean</code></li><li><code>null</code></li><li><code>undefined</code></li><li><code>symbol</code></li></ul>"},
+        {q: "Explain truthy and falsy values.", a: "<strong>Falsy values:</strong><ul><li><code>false</code></li><li><code>0</code>, <code>-0</code>, <code>0n</code></li><li><code>\"\"</code> (empty string)</li><li><code>null</code></li><li><code>undefined</code></li><li><code>NaN</code></li></ul>Everything else is truthy."},
+        {q: "How do you create and use an arrow function?", a: "<code>const add = (a, b) => a + b;</code><br><br>Arrow functions:<ul><li>Have shorter syntax</li><li>Lexical <code>this</code> binding</li><li>Not suitable as constructors</li></ul>"},
+        {q: "What is the difference between <code>==</code> and <code>===</code>?", a: "<ul><li><code>==</code>: performs type coercion before comparison</li><li><code>===</code>: checks both type and value (strict equality)</li></ul>"},
+        {q: "What is event bubbling and how to stop it?", a: "Events propagate from child elements up to their parents.<br><br>Stop with: <code>event.stopPropagation()</code>"},
+        {q: "How do you select an element and change its text with vanilla JS?", a: "<code>document.querySelector('#id').textContent = 'New text';</code>"},
+        {q: "What is the DOM?", a: "Document Object Model - a tree representation of HTML that JavaScript uses to read and manipulate the webpage."},
+        {q: "How do you handle async operations with promises?", a: "Create: <code>new Promise((resolve, reject) => {...})</code><br><br>Consume:<ul><li><code>.then()/.catch()</code></li><li><code>async/await</code></li></ul>"},
+        {q: "What does <code>Array.map</code> vs <code>Array.forEach</code> do?", a: "<ul><li><code>map</code>: returns a new array of transformed values</li><li><code>forEach</code>: just iterates, returns <code>undefined</code></li></ul>"},
+        {q: "What is hoisting?", a: "Variable and function declarations are moved to the top of their scope during compilation.<br><br><code>var</code> variables are initialized to <code>undefined</code>."},
+        {q: "Explain closures in JS.", a: "A function remembers variables from its lexical scope even when executed outside that scope."},
+        {q: "What is the purpose of JSON and how to parse it?", a: "JSON is a data format using key/value pairs.<br><br><ul><li>Parse: <code>JSON.parse(string)</code></li><li>Stringify: <code>JSON.stringify(object)</code></li></ul>"},
+        {q: "How do you make an HTTP request in JS without libraries?", a: "<code>fetch('url')<br>&nbsp;&nbsp;.then(response => response.json())<br>&nbsp;&nbsp;.then(data => console.log(data))</code>"},
+        {q: "What is localStorage vs sessionStorage?", a: "Both store key/value strings in browser:<ul><li><strong>localStorage:</strong> persists across browser sessions</li><li><strong>sessionStorage:</strong> per tab session only</li></ul>"},
+        {q: "What is NaN and how to check it?", a: "<code>NaN</code> is a special \"Not-a-Number\" value.<br><br>Check with: <code>Number.isNaN(value)</code>"},
+        {q: "How do you debounce a function?", a: "Delay execution until a pause in calls:<br><br><code>const debounced = debounce(() => {<br>&nbsp;&nbsp;// function logic<br>}, 300);</code><br><br>Use timer with <code>clearTimeout</code>/<code>setTimeout</code>"},
+        {q: "What does 'this' refer to in JS?", a: "<code>this</code> is bound at call time based on how a function is called.<br><br>Arrow functions capture lexical <code>this</code> from surrounding scope."},
+        {q: "How do you handle errors in async/await?", a: "Wrap with <code>try/catch</code>:<br><br><code>try {<br>&nbsp;&nbsp;const result = await promise;<br>} catch (error) {<br>&nbsp;&nbsp;console.error(error);<br>}</code>"},
+        {q: "How can you iterate over object keys and values?", a: "Use with <code>for...of</code>:<ul><li><code>Object.keys(obj)</code> - keys only</li><li><code>Object.values(obj)</code> - values only</li><li><code>Object.entries(obj)</code> - [key, value] pairs</li></ul>"}
+      ],
+      jquery:[
+        {q: "How do you include jQuery on a page?", a: "Load via CDN:<br><code>&lt;script src=\"https://code.jquery.com/jquery-3.6.0.min.js\"&gt;&lt;/script&gt;</code><br><br>Or host locally before scripts that use it."},
+        {q: "What is the basic jQuery selector syntax?", a: "<code>$(selector).action()</code><br><br>Example: <code>$('#id').hide()</code>"},
+        {q: "How do you run code after the DOM is ready?", a: "Options:<ul><li><code>$(document).ready(function() { ... });</code></li><li><code>$(function() { ... });</code></li></ul>"},
+        {q: "How to get/set text and HTML of an element?", a: "<ul><li><code>.text()</code> - for plain text</li><li><code>.html()</code> - for HTML content</li></ul>"},
+        {q: "How do you add/remove/toggle a class?", a: "<ul><li><code>.addClass('className')</code></li><li><code>.removeClass('className')</code></li><li><code>.toggleClass('className')</code></li></ul>"},
+        {q: "How do you attach event handlers?", a: "<code>.on('click', handler)</code><br><br>For delegation:<br><code>$(parent).on('click', 'button', handler)</code>"},
+        {q: "How do you show/hide or fade elements?", a: "Visibility:<ul><li><code>.show()</code>, <code>.hide()</code>, <code>.toggle()</code></li></ul>Animations:<ul><li><code>.fadeIn()</code>, <code>.fadeOut()</code></li><li><code>.slideToggle()</code></li></ul>"},
+        {q: "How do you get and set form input values?", a: "<ul><li>Get: <code>$('input#name').val()</code></li><li>Set: <code>$('input#name').val('New Value')</code></li></ul>"},
+        {q: "What's the difference between <code>attr()</code> and <code>prop()</code>?", a: "<ul><li><code>attr()</code>: manipulates HTML attributes</li><li><code>prop()</code>: works with DOM properties (e.g., <code>checked</code>, <code>disabled</code>)</li></ul>"},
+        {q: "How do you perform an AJAX GET and handle JSON?", a: "<code>$.get('/api', data, callback)</code><br><br>Or:<br><code>$.ajax({<br>&nbsp;&nbsp;url: '/api',<br>&nbsp;&nbsp;method: 'GET',<br>&nbsp;&nbsp;dataType: 'json'<br>})</code>"},
+        {q: "How do you prevent default form submission with jQuery?", a: "<code>$('form').on('submit', function(e) {<br>&nbsp;&nbsp;e.preventDefault();<br>&nbsp;&nbsp;// handle form<br>});</code>"},
+        {q: "How do you find elements relative to another?", a: "Traversal methods:<ul><li><code>.parent()</code></li><li><code>.children()</code></li><li><code>.siblings()</code></li><li><code>.closest(selector)</code></li><li><code>.find(selector)</code></li></ul>"},
+        {q: "How do you chain multiple jQuery operations?", a: "Most jQuery methods return the jQuery object:<br><br><code>$('#id')<br>&nbsp;&nbsp;.addClass('active')<br>&nbsp;&nbsp;.show()<br>&nbsp;&nbsp;.text('Updated');</code>"},
+        {q: "How to iterate over a jQuery collection?", a: "<code>.each(function(index, element) {<br>&nbsp;&nbsp;// process each element<br>});</code><br><br>Or: <code>$.each(array, function(i, value) { ... })</code>"},
+        {q: "How do you make a delegated event listener and why?", a: "Bind to a static ancestor:<br><code>$(parent).on('click', 'button.dynamic', handler)</code><br><br><strong>Why:</strong> Handlers work for dynamically added elements."},
+        {q: "How do you serialize a form to send via AJAX?", a: "<code>$('form').serialize()</code><br><br>Produces URL-encoded query string of all form values."},
+        {q: "How can you handle AJAX errors globally?", a: "Options:<ul><li><code>$(document).ajaxError(function(e, xhr, opts, err) { ... });</code></li><li><code>$.ajaxSetup({ error: function() { ... } })</code></li></ul>"},
+        {q: "How to throttle expensive event handlers with jQuery?", a: "jQuery doesn't include throttle/debounce built-in.<br><br>Use manual timer with <code>setTimeout</code>/<code>clearTimeout</code> or a helper plugin."},
+        {q: "How do you check if an element exists before acting on it?", a: "<code>if ($('#elementId').length) {<br>&nbsp;&nbsp;// element exists<br>&nbsp;&nbsp;$('#elementId').doSomething();<br>}</code>"},
+        {q: "How do you get the value of a selected option?", a: "<ul><li>Value: <code>$('select').val()</code></li><li>Text: <code>$('select option:selected').text()</code></li></ul>"}
+      ]
+    };
+
+    // App logic
+    const topicEl = document.getElementById('topic');
+    const shuffleEl = document.getElementById('shuffle');
+    const startBtn = document.getElementById('startBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const card = document.getElementById('card');
+    const inner = card.querySelector('.inner');
+    const qEl = document.getElementById('question');
+    const aEl = document.getElementById('answer');
+    const showBtn = document.getElementById('showBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const correctBtn = document.getElementById('correctBtn');
+    const wrongBtn = document.getElementById('wrongBtn');
+    const actions = document.getElementById('actions');
+    const stats = document.getElementById('stats');
+    const counterEl = document.getElementById('counter');
+    const correctEl = document.getElementById('correct');
+    const streakEl = document.getElementById('streak');
+
+    let deck = [];
+    let idx = 0;
+    let correct = 0;
+    let streak = 0;
+
+    function saveStats(topic, data) {
+      localStorage.setItem('flash:'+topic, JSON.stringify(data));
+    }
+    function loadStats(topic) {
+      const raw = localStorage.getItem('flash:'+topic);
+      return raw ? JSON.parse(raw) : {correct:0,attempts:0};
+    }
+
+    function shuffleArr(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function buildDeck(topic) {
+      const items = QUESTIONS[topic].map((x, i) => ({...x, id:i}));
+      return shuffleEl.checked ? shuffleArr(items) : items;
+    }
+
+    function showCard() {
+      const item = deck[idx];
+      qEl.innerHTML = `<strong>Q${idx+1}.</strong> ` + item.q;
+    aEl.innerHTML = item.a;
+      counterEl.textContent = `${idx+1} / ${deck.length}`;
+      correctEl.textContent = `${correct}`;
+      streakEl.textContent = `${streak}`;
+    }
+
+    function flip() {
+      card.classList.toggle('flipped');
+    }
+
+    function setUI(running) {
+      card.classList.toggle('hidden', !running);
+      actions.classList.toggle('hidden', !running);
+      stats.classList.toggle('hidden', !running);
+    }
+
+    function start() {
+      const topic = topicEl.value;
+      const {correct:c, attempts} = loadStats(topic);
+      correct = 0;
+      streak = 0;
+      deck = buildDeck(topic);
+      idx = 0;
+      setUI(true);
+      card.classList.remove('flipped');
+      showCard();
+    }
+
+    function next() {
+      card.classList.remove('flipped');
+      idx++;
+      if (idx >= deck.length) {
+        // Done
+        qEl.innerHTML = 'Great job! Deck complete.';
+        aEl.textContent = 'Pick another topic or restart.';
+        actions.classList.add('hidden');
+        return;
+      }
+      showCard();
+    }
+
+    function markCorrect() {
+      correct++;
+      streak++;
+      const topic = topicEl.value;
+      const s = loadStats(topic);
+      s.correct = (s.correct || 0) + 1;
+      s.attempts = (s.attempts || 0) + 1;
+      saveStats(topic, s);
+      next();
+    }
+
+    function markWrong() {
+      streak = 0;
+      const cur = deck[idx];
+      deck.splice(idx, 1);
+      const insertAt = Math.min(deck.length, idx + 3 + Math.floor(Math.random()*2));
+      deck.splice(insertAt, 0, cur);
+      const topic = topicEl.value;
+      const s = loadStats(topic);
+      s.attempts = (s.attempts || 0) + 1;
+      saveStats(topic, s);
+      showCard();
+    }
+
+    card.addEventListener('click', flip);
+    showBtn.addEventListener('click', flip);
+    nextBtn.addEventListener('click', next);
+    correctBtn.addEventListener('click', markCorrect);
+    wrongBtn.addEventListener('click', markWrong);
+    startBtn.addEventListener('click', start);
+    resetBtn.addEventListener('click', () => {
+      localStorage.removeItem('flash:'+topicEl.value);
+      alert('Stats cleared for ' + topicEl.options[topicEl.selectedIndex].text);
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (card.classList.contains('hidden')) return;
+      if (e.code === 'Space') { e.preventDefault(); flip(); }
+      if (e.key === 'ArrowRight') next();
+      if (e.key === '1') markCorrect();
+      if (e.key === '2') markWrong();
+    });
+
+    // Touch gesture support for mobile
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchEndX = 0;
+    let touchEndY = 0;
+
+    card.addEventListener('touchstart', (e) => {
+      if (card.classList.contains('hidden')) return;
+      touchStartX = e.changedTouches[0].screenX;
+      touchStartY = e.changedTouches[0].screenY;
+    });
+
+    card.addEventListener('touchend', (e) => {
+      if (card.classList.contains('hidden')) return;
+      touchEndX = e.changedTouches[0].screenX;
+      touchEndY = e.changedTouches[0].screenY;
+      handleSwipe();
+    });
+
+    function handleSwipe() {
+      const deltaX = touchEndX - touchStartX;
+      const deltaY = touchEndY - touchStartY;
+      const minSwipeDistance = 50;
+      
+      // Only register swipe if horizontal movement is greater than vertical
+      if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > minSwipeDistance) {
+        if (deltaX > 0) {
+          // Swipe right - next card
+          next();
+        } else {
+          // Swipe left - previous card (or flip if no previous)
+          flip();
+        }
+      }
+    }
+
+    // Prevent text selection on mobile while still allowing scrolling
+    card.addEventListener('selectstart', (e) => {
+      e.preventDefault();
+    });
+
+    // small init: ensure card is focusable for keyboard
+    (function(){ document.getElementById('card').setAttribute('tabindex', '0'); })();
+  </script>
+</body>
+</html>
