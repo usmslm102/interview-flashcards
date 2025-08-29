@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Web Dev Flashcards — HTML • CSS • JS • jQuery</title>
+  <title>Web Dev Flashcards — HTML • CSS • JS • React • Node.js</title>
   <style>
     :root{--bg:#0b1220;--card:#071021;--muted:#94a3b8;--accent:#60a5fa;--ok:#16a34a;--bad:#ef4444}
     *{box-sizing:border-box}html,body{height:100%}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial,'Noto Sans',sans-serif;background:#0f172a;color:#e2e8f0;display:flex;flex-direction:column;align-items:center;min-height:100vh;overflow-x:hidden}
@@ -12,9 +12,10 @@
     .subtitle{opacity:.8;margin:.5rem 0 0;font-size:clamp(14px,2.5vw,16px);padding:0 16px}
     .controls{display:flex;gap:.75rem;flex-wrap:wrap;justify-content:center;align-items:center;padding:12px 16px;width:100%;max-width:600px}
     select,button,label.checkbox{background:#111827;color:#e5e7eb;border:1px solid #334155;border-radius:8px;padding:10px 12px;font-size:14px;min-height:44px;touch-action:manipulation}
-    button{cursor:pointer;min-width:80px;transition:background-color 0.2s}
-    button:hover,button:focus{background:#1f2937}
-    button:active{transform:translateY(1px)}
+    button{cursor:pointer;min-width:80px;transition:all 0.2s;user-select:none;-webkit-user-select:none}
+    button:hover,button:focus{background:#1f2937;transform:translateY(-1px)}
+    button:active{transform:translateY(1px);transition:transform 0.1s}
+    button:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
     button.secondary{background:#0b1220}
     button.secondary:hover,button.secondary:focus{background:#1e293b}
     button.success{background:#14532d}
@@ -41,10 +42,10 @@
     /* Mobile-specific styles */
     @media (max-width:768px){
       .mobile-tip{display:block}
-      .card{height:min(350px,50vh)}
-      .card .front,.card .back{padding:16px;font-size:16px}
+      .card{height:min(400px,55vh)}
+      .card .front,.card .back{padding:18px;font-size:16px;line-height:1.5}
       .controls{gap:.5rem;padding:8px 12px}
-      select,button,label.checkbox{padding:12px;font-size:16px}
+      select,button,label.checkbox{padding:14px;font-size:16px;min-height:48px}
       .stats{gap:.75rem;font-size:14px}
       footer{font-size:12px}
       footer p:first-child{display:none}
@@ -52,24 +53,31 @@
     }
     
     @media (max-width:480px){
-      .card{height:min(320px,45vh)}
-      .card .front,.card .back{padding:12px;font-size:15px}
-      .controls{flex-direction:column;align-items:stretch;gap:.5rem}
+      .card{height:min(360px,50vh)}
+      .card .front,.card .back{padding:16px;font-size:15px;line-height:1.6}
+      .controls{flex-direction:column;align-items:stretch;gap:.75rem}
       .controls > *{width:100%;text-align:center}
-      .actions{flex-direction:column;align-items:stretch;gap:.5rem;padding:12px}
-      .actions button{width:100%;padding:14px}
-      .stats{flex-direction:column;gap:.25rem;text-align:center}
+      .actions{flex-direction:column;align-items:stretch;gap:.75rem;padding:16px}
+      .actions button{width:100%;padding:16px;min-height:48px;font-size:16px}
+      .stats{flex-direction:column;gap:.5rem;text-align:center;padding:0 16px}
+      h1{font-size:26px}
+      .subtitle{font-size:15px;padding:0 20px}
+      header{padding:20px 16px 12px}
+    }
+    
+    @media (max-width:360px){
+      .card{height:min(340px,48vh)}
+      .card .front,.card .back{padding:14px;font-size:14px}
+      .actions button{padding:14px;font-size:15px}
       h1{font-size:24px}
       .subtitle{font-size:14px}
     }
-    
-    @media (max-width:640px){.card{height:320px}}
   </style>
 </head>
 <body>
   <header>
     <h1>Web Dev Flashcards</h1>
-    <p class="subtitle">Practice 20 interview questions per topic. Flip, mark correct/incorrect, and track progress.</p>
+    <p class="subtitle">Practice interview questions across multiple topics. Flip, mark correct/incorrect, and track progress.</p>
   </header>
 
   <section class="controls">
@@ -79,6 +87,9 @@
       <option value="css">CSS</option>
       <option value="js">JavaScript Basics</option>
       <option value="jquery">jQuery</option>
+      <option value="react">React</option>
+      <option value="node">Node.js</option>
+      <option value="general">General/Behavioral</option>
     </select>
 
     <label class="checkbox">
@@ -140,7 +151,17 @@
         {q: "How do you include a favicon?", a: "<code>&lt;link rel=\"icon\" href=\"/path/favicon.ico\"&gt;</code> in <code>&lt;head&gt;</code>"},
         {q: "What is ARIA and when should you use it?", a: "Accessible Rich Internet Applications attributes add accessibility semantics when native HTML isn't enough.<br><br><strong>Best practice:</strong> Use sparingly, prefer native elements."},
         {q: "How do you comment in HTML?", a: "<code>&lt;!-- comment text --&gt;</code>"},
-        {q: "What does the 'required' attribute do on inputs?", a: "Enables built-in browser validation that the field must be filled before submitting the form."}
+        {q: "What does the 'required' attribute do on inputs?", a: "Enables built-in browser validation that the field must be filled before submitting the form."},
+        {q: "What is a Progressive Web App (PWA) and what HTML is needed?", a: "A web app that feels like a native app. Requires:<ul><li>Web App Manifest: <code>&lt;link rel=\"manifest\" href=\"/manifest.json\"&gt;</code></li><li>Service Worker registration</li><li>HTTPS</li></ul>"},
+        {q: "How do you make a page work offline?", a: "Use Service Workers to cache resources:<ul><li>Register SW in HTML/JS</li><li>Cache static assets and API responses</li><li>Implement offline fallbacks</li></ul>"},
+        {q: "What are Custom Elements in HTML?", a: "Part of Web Components spec. Define custom HTML tags:<br><code>customElements.define('my-element', MyElement)</code><br>Then use: <code>&lt;my-element&gt;&lt;/my-element&gt;</code>"},
+        {q: "How do you optimize images for performance in HTML?", a: "Use:<ul><li><code>&lt;picture&gt;</code> with multiple sources</li><li><code>srcset</code> for responsive images</li><li><code>loading=\"lazy\"</code> for lazy loading</li><li>WebP format with fallbacks</li></ul>"},
+        {q: "What is the <code>&lt;dialog&gt;</code> element and how to use it?", a: "Native modal dialog element:<br><code>&lt;dialog id=\"modal\"&gt;Content&lt;/dialog&gt;</code><br>Control with <code>dialog.showModal()</code> and <code>dialog.close()</code>"},
+        {q: "How do you implement proper form validation?", a: "Combine client and server validation:<ul><li>HTML5 attributes: <code>required</code>, <code>pattern</code>, <code>type</code></li><li>Custom validation with <code>setCustomValidity()</code></li><li>Always validate server-side</li></ul>"},
+        {q: "What are Web Components and their benefits?", a: "Reusable custom elements with:<ul><li>Custom Elements</li><li>Shadow DOM</li><li>HTML Templates</li></ul>Benefits: encapsulation, reusability, framework-agnostic"},
+        {q: "How do you implement proper heading hierarchy?", a: "Use semantic heading levels:<ul><li>One <code>&lt;h1&gt;</code> per page</li><li>Don't skip levels (h1→h2→h3)</li><li>Use for structure, not styling</li><li>Helps screen readers navigate</li></ul>"},
+        {q: "What is the difference between <code>&lt;button type=\"button\"&gt;</code> and <code>&lt;button type=\"submit\"&gt;</code>?", a: "<ul><li><code>type=\"submit\"</code> (default): submits parent form</li><li><code>type=\"button\"</code>: does nothing unless JS attached</li><li><code>type=\"reset\"</code>: resets form to initial values</li></ul>"},
+        {q: "How do you handle internationalization (i18n) in HTML?", a: "Use:<ul><li><code>lang</code> attribute on elements</li><li><code>dir=\"rtl\"</code> for right-to-left text</li><li><code>translate=\"no\"</code> to prevent translation</li><li>Proper character encoding</li></ul>"}
       ],
       css:[
         {q: "Explain the CSS box model.", a: "Each element has:<ul><li><strong>Content:</strong> the actual content</li><li><strong>Padding:</strong> space around content</li><li><strong>Border:</strong> surrounds padding</li><li><strong>Margin:</strong> space outside border</li></ul><code>width</code>/<code>height</code> apply to content box by default unless <code>box-sizing: border-box</code>"},
@@ -162,7 +183,18 @@
         {q: "What is the cascade in CSS?", a: "Final value determined by:<ul><li>Origin (user/author)</li><li>Importance (<code>!important</code>)</li><li>Specificity</li><li>Source order</li></ul>"},
         {q: "How do you make an element into a grid container?", a: "<code>display: grid</code> with properties like:<ul><li><code>grid-template-columns</code></li><li><code>grid-template-rows</code></li><li><code>gap</code></li></ul>For 2-dimensional layouts."},
         {q: "What does <code>object-fit: cover</code> do on images?", a: "Scales/crops an image to cover its container while preserving aspect ratio."},
-        {q: "How can you debug which CSS rule wins?", a: "Use browser dev tools:<ul><li>Inspect element</li><li>Check computed styles</li><li>Review rule sources and specificity</li></ul>"}
+        {q: "How can you debug which CSS rule wins?", a: "Use browser dev tools:<ul><li>Inspect element</li><li>Check computed styles</li><li>Review rule sources and specificity</li></ul>"},
+        {q: "What is CSS Grid and when to use it vs Flexbox?", a: "<strong>CSS Grid:</strong> 2D layouts (rows + columns)<br><strong>Flexbox:</strong> 1D layouts (single axis)<br><br>Grid for page layout, Flexbox for component alignment"},
+        {q: "How do you create CSS animations?", a: "Two methods:<ul><li><strong>Transitions:</strong> <code>transition: property duration</code></li><li><strong>Keyframes:</strong> <code>@keyframes name</code> + <code>animation: name duration</code></li></ul>"},
+        {q: "What are CSS custom properties (variables)?", a: "Define: <code>:root { --main-color: blue; }</code><br>Use: <code>color: var(--main-color);</code><br><br>Benefits: dynamic values, easier theming"},
+        {q: "How do you implement dark mode with CSS?", a: "Use:<ul><li><code>@media (prefers-color-scheme: dark)</code></li><li>CSS custom properties for colors</li><li>Toggle class with JavaScript</li></ul>"},
+        {q: "What is the difference between CSS transforms and transitions?", a: "<ul><li><strong>Transform:</strong> changes element appearance (rotate, scale, etc.)</li><li><strong>Transition:</strong> animates property changes over time</li></ul>Often used together"},
+        {q: "How do you optimize CSS for performance?", a: "Strategies:<ul><li>Minimize CSS size and HTTP requests</li><li>Use efficient selectors</li><li>Avoid <code>@import</code></li><li>Critical CSS inlining</li><li>Remove unused CSS</li></ul>"},
+        {q: "What is the difference between <code>visibility: hidden</code> and <code>display: none</code>?", a: "<ul><li><code>display: none</code>: removes from layout completely</li><li><code>visibility: hidden</code>: invisible but still takes up space</li><li><code>opacity: 0</code>: invisible but interactive</li></ul>"},
+        {q: "How do you create responsive typography?", a: "Methods:<ul><li><code>clamp(min, preferred, max)</code></li><li><code>vw</code> units</li><li>Media queries with <code>rem</code>/<code>em</code></li><li>Fluid typography calculations</li></ul>"},
+        {q: "What are CSS containment properties?", a: "<code>contain</code> property optimizes rendering:<ul><li><code>layout</code>: isolates layout</li><li><code>paint</code>: isolates painting</li><li><code>size</code>: isolates sizing</li></ul>Improves performance"},
+        {q: "How do you implement CSS-only modals?", a: "Use:<ul><li><code>:target</code> pseudo-class</li><li>Hidden checkbox technique</li><li>Fixed positioning</li><li>Backdrop with pointer-events</li></ul>"},
+        {q: "What is CSS Container Queries?", a: "Style based on container size, not viewport:<br><code>@container (min-width: 400px) { ... }</code><br><br>Better component-based responsive design"}
       ],
       js:[
         {q: "Difference between <code>var</code>, <code>let</code>, and <code>const</code>?", a: "<ul><li><code>var</code>: function-scoped and hoisted</li><li><code>let</code>/<code>const</code>: block-scoped</li><li><code>const</code>: prevents reassignment</li></ul>"},
@@ -184,7 +216,22 @@
         {q: "How do you debounce a function?", a: "Delay execution until a pause in calls:<br><br><code>const debounced = debounce(() => {<br>&nbsp;&nbsp;// function logic<br>}, 300);</code><br><br>Use timer with <code>clearTimeout</code>/<code>setTimeout</code>"},
         {q: "What does 'this' refer to in JS?", a: "<code>this</code> is bound at call time based on how a function is called.<br><br>Arrow functions capture lexical <code>this</code> from surrounding scope."},
         {q: "How do you handle errors in async/await?", a: "Wrap with <code>try/catch</code>:<br><br><code>try {<br>&nbsp;&nbsp;const result = await promise;<br>} catch (error) {<br>&nbsp;&nbsp;console.error(error);<br>}</code>"},
-        {q: "How can you iterate over object keys and values?", a: "Use with <code>for...of</code>:<ul><li><code>Object.keys(obj)</code> - keys only</li><li><code>Object.values(obj)</code> - values only</li><li><code>Object.entries(obj)</code> - [key, value] pairs</li></ul>"}
+        {q: "How can you iterate over object keys and values?", a: "Use with <code>for...of</code>:<ul><li><code>Object.keys(obj)</code> - keys only</li><li><code>Object.values(obj)</code> - values only</li><li><code>Object.entries(obj)</code> - [key, value] pairs</li></ul>"},
+        {q: "What are ES6 modules and how do you use them?", a: "Export: <code>export { myFunction }</code> or <code>export default MyClass</code><br>Import: <code>import { myFunction } from './file.js'</code><br><br>Benefits: tree shaking, better organization"},
+        {q: "How do you handle errors in Promise chains?", a: "Use <code>.catch()</code> at the end:<br><code>promise.then(result => ...).catch(error => console.error(error))</code><br><br>Errors bubble up to the nearest catch"},
+        {q: "What is the difference between <code>null</code> and <code>undefined</code>?", a: "<ul><li><code>undefined</code>: variable declared but not assigned</li><li><code>null</code>: intentional absence of value</li><li><code>typeof null === 'object'</code> (legacy quirk)</li></ul>"},
+        {q: "How do you deep clone an object in JavaScript?", a: "Methods:<ul><li><code>structuredClone(obj)</code> (modern)</li><li><code>JSON.parse(JSON.stringify(obj))</code> (limited)</li><li>Libraries like Lodash</li><li>Custom recursive function</li></ul>"},
+        {q: "What are JavaScript Symbols and when to use them?", a: "Unique primitive values for object properties:<br><code>const sym = Symbol('description')</code><br><br>Use for: private properties, well-known symbols like <code>Symbol.iterator</code>"},
+        {q: "How does the Event Loop work?", a: "JavaScript execution model:<ul><li>Call Stack: executes code</li><li>Web APIs: handle async operations</li><li>Task Queue: queues callbacks</li><li>Event Loop: moves tasks to stack when empty</li></ul>"},
+        {q: "What are JavaScript Generators?", a: "Functions that can pause and resume:<br><code>function* gen() { yield 1; yield 2; }</code><br><br>Use for: iterators, async flow control, infinite sequences"},
+        {q: "How do you optimize JavaScript performance?", a: "Strategies:<ul><li>Minimize DOM manipulation</li><li>Use efficient algorithms</li><li>Avoid memory leaks</li><li>Bundle and minify code</li><li>Tree shaking</li><li>Code splitting</li></ul>"},
+        {q: "What is the difference between <code>for...in</code> and <code>for...of</code>?", a: "<ul><li><code>for...in</code>: iterates over enumerable properties (keys)</li><li><code>for...of</code>: iterates over iterable values</li></ul>Use <code>for...of</code> for arrays, <code>for...in</code> for objects"},
+        {q: "How do you implement inheritance in ES6?", a: "Use <code>class</code> and <code>extends</code>:<br><code>class Dog extends Animal {<br>&nbsp;&nbsp;constructor(name) {<br>&nbsp;&nbsp;&nbsp;&nbsp;super();<br>&nbsp;&nbsp;&nbsp;&nbsp;this.name = name;<br>&nbsp;&nbsp;}<br>}</code>"},
+        {q: "What are Proxy objects and their use cases?", a: "Intercept operations on objects:<br><code>new Proxy(target, handler)</code><br><br>Use for: validation, property access logging, default values, API wrappers"},
+        {q: "How do you handle memory leaks in JavaScript?", a: "Common causes and solutions:<ul><li>Remove event listeners</li><li>Clear timers/intervals</li><li>Break circular references</li><li>Use WeakMap/WeakSet</li><li>Profile with dev tools</li></ul>"},
+        {q: "What is the difference between <code>setTimeout</code> and <code>setImmediate</code>?", a: "<ul><li><code>setTimeout(fn, 0)</code>: minimum 4ms delay</li><li><code>setImmediate</code>: Node.js only, next iteration</li><li><code>queueMicrotask</code>: runs before next task</li></ul>"},
+        {q: "How do you implement a custom Promise?", a: "Basic structure:<br><code>class MyPromise {<br>&nbsp;&nbsp;constructor(executor) {<br>&nbsp;&nbsp;&nbsp;&nbsp;// handle resolve/reject<br>&nbsp;&nbsp;}<br>&nbsp;&nbsp;then(onResolve, onReject) { ... }<br>}</code>"},
+        {q: "What are Web Workers and when to use them?", a: "Run JavaScript in background threads:<br><code>const worker = new Worker('script.js')</code><br><br>Use for: heavy computations, avoiding UI blocking, parallel processing"}
       ],
       jquery:[
         {q: "How do you include jQuery on a page?", a: "Load via CDN:<br><code>&lt;script src=\"https://code.jquery.com/jquery-3.6.0.min.js\"&gt;&lt;/script&gt;</code><br><br>Or host locally before scripts that use it."},
@@ -206,7 +253,73 @@
         {q: "How can you handle AJAX errors globally?", a: "Options:<ul><li><code>$(document).ajaxError(function(e, xhr, opts, err) { ... });</code></li><li><code>$.ajaxSetup({ error: function() { ... } })</code></li></ul>"},
         {q: "How to throttle expensive event handlers with jQuery?", a: "jQuery doesn't include throttle/debounce built-in.<br><br>Use manual timer with <code>setTimeout</code>/<code>clearTimeout</code> or a helper plugin."},
         {q: "How do you check if an element exists before acting on it?", a: "<code>if ($('#elementId').length) {<br>&nbsp;&nbsp;// element exists<br>&nbsp;&nbsp;$('#elementId').doSomething();<br>}</code>"},
-        {q: "How do you get the value of a selected option?", a: "<ul><li>Value: <code>$('select').val()</code></li><li>Text: <code>$('select option:selected').text()</code></li></ul>"}
+        {q: "How do you get the value of a selected option?", a: "<ul><li>Value: <code>$('select').val()</code></li><li>Text: <code>$('select option:selected').text()</code></li></ul>"},
+        {q: "What are modern alternatives to jQuery?", a: "Native alternatives:<ul><li>Vanilla JS with modern APIs</li><li>Frameworks: React, Vue, Angular</li><li>Libraries: Alpine.js, Stimulus</li><li>Utility libraries: Lodash</li></ul>"},
+        {q: "How do you migrate from jQuery to vanilla JS?", a: "Common migrations:<ul><li><code>$(selector)</code> → <code>document.querySelector()</code></li><li><code>$.ajax()</code> → <code>fetch()</code></li><li><code>.on()</code> → <code>addEventListener()</code></li><li><code>.ready()</code> → <code>DOMContentLoaded</code></li></ul>"},
+        {q: "When should you still use jQuery in 2024?", a: "Consider for:<ul><li>Legacy codebases</li><li>Rapid prototyping</li><li>Teams familiar with jQuery</li><li>Projects with extensive plugins</li></ul><br>Avoid for new modern applications"},
+        {q: "How do you optimize jQuery performance?", a: "Best practices:<ul><li>Cache selectors: <code>const $el = $('#element')</code></li><li>Use specific selectors</li><li>Minimize DOM queries</li><li>Use event delegation</li><li>Chain operations</li></ul>"},
+        {q: "What is jQuery's <code>$(document).ready()</code> vs <code>window.onload</code>?", a: "<ul><li><code>$(document).ready()</code>: fires when DOM is ready</li><li><code>window.onload</code>: waits for all resources (images, etc.)</li></ul>Ready is usually preferred for faster execution"}
+      ],
+      react:[
+        {q: "What is React and how does it work?", a: "A JavaScript library for building UIs using:<ul><li>Component-based architecture</li><li>Virtual DOM for efficient updates</li><li>Unidirectional data flow</li><li>Declarative programming style</li></ul>"},
+        {q: "What is JSX?", a: "JavaScript XML syntax extension:<br><code>const element = &lt;h1&gt;Hello!&lt;/h1&gt;</code><br><br>Compiles to <code>React.createElement()</code> calls"},
+        {q: "What's the difference between functional and class components?", a: "<ul><li><strong>Functional:</strong> simpler, use hooks for state</li><li><strong>Class:</strong> legacy approach with lifecycle methods</li></ul>Modern React prefers functional components"},
+        {q: "What are React Hooks and why use them?", a: "Functions that let you use state and lifecycle in functional components:<ul><li><code>useState</code> - state management</li><li><code>useEffect</code> - side effects</li><li><code>useContext</code> - consume context</li></ul>"},
+        {q: "How does <code>useState</code> work?", a: "<code>const [count, setCount] = useState(0)</code><br><br>Returns: current state value and setter function. State updates trigger re-renders."},
+        {q: "What is <code>useEffect</code> and its use cases?", a: "Handle side effects:<br><code>useEffect(() => {<br>&nbsp;&nbsp;// side effect<br>&nbsp;&nbsp;return cleanup;<br>}, [dependencies])</code><br><br>Use for: API calls, subscriptions, DOM manipulation"},
+        {q: "How do you pass data between components?", a: "Methods:<ul><li><strong>Props:</strong> parent to child</li><li><strong>Callback props:</strong> child to parent</li><li><strong>Context:</strong> skip prop drilling</li><li><strong>State management:</strong> Redux, Zustand</li></ul>"},
+        {q: "What is the Virtual DOM?", a: "In-memory representation of real DOM:<ul><li>React creates virtual DOM tree</li><li>Compares (diffs) with previous version</li><li>Updates only changed parts</li><li>Improves performance</li></ul>"},
+        {q: "How do you handle forms in React?", a: "Two approaches:<ul><li><strong>Controlled:</strong> React controls input value via state</li><li><strong>Uncontrolled:</strong> DOM controls value, use refs</li></ul>Controlled components are preferred"},
+        {q: "What is React Context and when to use it?", a: "Share data across component tree without prop drilling:<br><code>const MyContext = createContext()</code><br><br>Use for: themes, auth, language settings"},
+        {q: "How do you optimize React performance?", a: "Techniques:<ul><li><code>React.memo</code> for component memoization</li><li><code>useMemo</code>/<code>useCallback</code> for expensive operations</li><li>Code splitting with <code>React.lazy</code></li><li>Virtualization for long lists</li></ul>"},
+        {q: "What are React keys and why are they important?", a: "Unique identifiers for list items:<br><code>&lt;li key={item.id}&gt;{item.name}&lt;/li&gt;</code><br><br>Help React identify which items changed for efficient updates"},
+        {q: "How do you handle async operations in React?", a: "Common patterns:<ul><li><code>useEffect</code> with async functions</li><li>Custom hooks for data fetching</li><li>Libraries: React Query, SWR</li><li>Suspense for loading states</li></ul>"},
+        {q: "What is prop drilling and how to avoid it?", a: "Passing props through multiple component levels.<br><br>Solutions:<ul><li>React Context</li><li>Component composition</li><li>State management libraries</li><li>Custom hooks</li></ul>"},
+        {q: "How do you test React components?", a: "Tools and approaches:<ul><li><strong>React Testing Library:</strong> user-centric testing</li><li><strong>Jest:</strong> test runner and assertions</li><li>Test user interactions, not implementation</li><li>Mock external dependencies</li></ul>"},
+        {q: "What are React Fragments?", a: "Group elements without extra DOM node:<br><code>&lt;React.Fragment&gt;</code> or <code>&lt;&gt;</code><br><br>Use when component must return multiple elements"},
+        {q: "How does React routing work?", a: "React Router provides:<ul><li><code>&lt;BrowserRouter&gt;</code> for routing context</li><li><code>&lt;Route&gt;</code> for path matching</li><li><code>&lt;Link&gt;</code> for navigation</li><li><code>useNavigate</code> for programmatic navigation</li></ul>"},
+        {q: "What is the difference between <code>useEffect</code> and <code>useLayoutEffect</code>?", a: "<ul><li><code>useEffect</code>: runs after DOM updates, asynchronous</li><li><code>useLayoutEffect</code>: runs before DOM updates, synchronous</li></ul>Use layout effect for DOM measurements"},
+        {q: "How do you implement error boundaries?", a: "Class components that catch errors in component tree:<br><code>componentDidCatch(error, errorInfo)</code><br><br>Cannot catch errors in: event handlers, async code, SSR"},
+        {q: "What are the rules of React Hooks?", a: "Two main rules:<ul><li>Only call at top level (not in loops/conditions)</li><li>Only call from React functions</li></ul>Use ESLint plugin to enforce these rules"}
+      ],
+      node:[
+        {q: "What is Node.js and how does it work?", a: "JavaScript runtime built on Chrome's V8 engine:<ul><li>Event-driven, non-blocking I/O</li><li>Single-threaded event loop</li><li>Perfect for I/O-intensive applications</li><li>NPM ecosystem</li></ul>"},
+        {q: "What is the Event Loop in Node.js?", a: "Handles asynchronous operations:<ul><li>Call Stack</li><li>Event Loop phases (timers, I/O, etc.)</li><li>Thread Pool for file operations</li><li>Microtask Queue priority</li></ul>"},
+        {q: "How do you handle file operations in Node.js?", a: "Use <code>fs</code> module:<ul><li>Async: <code>fs.readFile()</code></li><li>Sync: <code>fs.readFileSync()</code></li><li>Promises: <code>fs.promises.readFile()</code></li><li>Streams for large files</li></ul>"},
+        {q: "What are Node.js streams?", a: "Handle data in chunks:<ul><li><strong>Readable:</strong> read data</li><li><strong>Writable:</strong> write data</li><li><strong>Duplex:</strong> read and write</li><li><strong>Transform:</strong> modify data</li></ul>Memory efficient for large data"},
+        {q: "How do you create a basic HTTP server?", a: "<code>const http = require('http');<br>const server = http.createServer((req, res) => {<br>&nbsp;&nbsp;res.writeHead(200, {'Content-Type': 'text/plain'});<br>&nbsp;&nbsp;res.end('Hello World');<br>});<br>server.listen(3000);</code>"},
+        {q: "What is Express.js and its benefits?", a: "Web framework for Node.js:<ul><li>Simplified routing</li><li>Middleware support</li><li>Template engines</li><li>Static file serving</li><li>Large ecosystem</li></ul>"},
+        {q: "How do you handle errors in Node.js?", a: "Error handling strategies:<ul><li>Try/catch for sync code</li><li>Promise .catch() or async/await</li><li>Event emitters: 'error' event</li><li>Process-level: <code>process.on('uncaughtException')</code></li></ul>"},
+        {q: "What is middleware in Express?", a: "Functions that execute during request-response cycle:<br><code>app.use((req, res, next) => {<br>&nbsp;&nbsp;// middleware logic<br>&nbsp;&nbsp;next();<br>});</code><br><br>Used for: auth, logging, parsing"},
+        {q: "How do you connect to MongoDB in Node.js?", a: "Using Mongoose ODM:<br><code>const mongoose = require('mongoose');<br>mongoose.connect('mongodb://localhost/mydb');</code><br><br>Define schemas and models for data structure"},
+        {q: "What is package.json and its important fields?", a: "Project metadata file:<ul><li><code>name</code>, <code>version</code></li><li><code>dependencies</code>, <code>devDependencies</code></li><li><code>scripts</code> for automation</li><li><code>main</code> entry point</li></ul>"},
+        {q: "How do you implement authentication in Node.js?", a: "Common approaches:<ul><li>JWT tokens</li><li>Session-based auth</li><li>Passport.js strategies</li><li>OAuth integration</li><li>Password hashing with bcrypt</li></ul>"},
+        {q: "What are environment variables and how to use them?", a: "Store configuration outside code:<br><code>process.env.PORT</code><br><br>Use <code>.env</code> files with <code>dotenv</code> package for development"},
+        {q: "How do you implement real-time communication?", a: "Options:<ul><li><strong>Socket.IO:</strong> WebSocket with fallbacks</li><li><strong>Native WebSockets:</strong> <code>ws</code> library</li><li><strong>Server-Sent Events:</strong> one-way communication</li></ul>"},
+        {q: "What is clustering in Node.js?", a: "Utilize multiple CPU cores:<br><code>const cluster = require('cluster');</code><br><br>Master process forks workers, improves performance for CPU-intensive tasks"},
+        {q: "How do you handle database connections efficiently?", a: "Best practices:<ul><li>Connection pooling</li><li>Connection reuse</li><li>Proper connection closing</li><li>Environment-specific configs</li><li>Health checks</li></ul>"},
+        {q: "What is npm and basic commands?", a: "Node Package Manager:<ul><li><code>npm install package</code></li><li><code>npm run script</code></li><li><code>npm publish</code></li><li><code>npm audit</code> for security</li><li><code>package-lock.json</code> for exact versions</li></ul>"},
+        {q: "How do you implement API rate limiting?", a: "Prevent abuse:<ul><li>Express-rate-limit middleware</li><li>Redis for distributed apps</li><li>Different strategies: sliding window, token bucket</li><li>Return 429 status code</li></ul>"},
+        {q: "What are Node.js child processes?", a: "Execute other programs:<ul><li><code>spawn()</code> - stream interface</li><li><code>exec()</code> - buffer output</li><li><code>fork()</code> - Node.js processes</li><li>Use for CPU-intensive tasks</li></ul>"},
+        {q: "How do you optimize Node.js performance?", a: "Optimization strategies:<ul><li>Use latest Node.js version</li><li>Implement caching</li><li>Database query optimization</li><li>Compression middleware</li><li>Memory leak monitoring</li></ul>"},
+        {q: "What is the difference between <code>require()</code> and ES6 imports?", a: "<ul><li><code>require()</code>: CommonJS, synchronous, dynamic</li><li><code>import</code>: ES6 modules, static analysis, tree shaking</li></ul>Node.js supports both with proper configuration"}
+      ],
+      general:[
+        {q: "Walk me through your development process for a new feature.", a: "Typical process:<ul><li>Requirements gathering and clarification</li><li>Design and architecture planning</li><li>Breaking down into smaller tasks</li><li>Implementation with testing</li><li>Code review and iteration</li><li>Documentation and deployment</li></ul>"},
+        {q: "How do you handle tight deadlines?", a: "Strategies:<ul><li>Prioritize core functionality (MVP)</li><li>Communicate early about scope/timeline</li><li>Break down tasks for better estimation</li><li>Focus on quality while meeting deadlines</li><li>Identify what can be deferred</li></ul>"},
+        {q: "Describe a challenging bug you fixed.", a: "Structure your answer:<ul><li>Problem description and impact</li><li>Investigation approach and tools used</li><li>Root cause discovery</li><li>Solution implementation</li><li>Prevention measures for future</li></ul>"},
+        {q: "How do you stay updated with web development trends?", a: "Learning sources:<ul><li>Technical blogs and newsletters</li><li>Developer communities (Reddit, Discord)</li><li>Conference talks and podcasts</li><li>Open source project contributions</li><li>Experimentation with new technologies</li></ul>"},
+        {q: "How do you approach learning a new technology?", a: "Learning strategy:<ul><li>Start with official documentation</li><li>Build a simple project</li><li>Join community discussions</li><li>Compare with familiar technologies</li><li>Practice with real-world scenarios</li></ul>"},
+        {q: "Describe your code review process.", a: "Code review focuses on:<ul><li>Functionality and logic correctness</li><li>Code readability and maintainability</li><li>Performance implications</li><li>Security considerations</li><li>Test coverage and edge cases</li></ul>"},
+        {q: "How do you handle conflicting priorities?", a: "Approach:<ul><li>Clarify business impact and urgency</li><li>Communicate with stakeholders</li><li>Negotiate realistic timelines</li><li>Document decisions and trade-offs</li><li>Escalate when necessary</li></ul>"},
+        {q: "What's your approach to testing?", a: "Testing strategy:<ul><li>Unit tests for core logic</li><li>Integration tests for API endpoints</li><li>End-to-end tests for critical flows</li><li>Manual testing for UX</li><li>Test early and often</li></ul>"},
+        {q: "How do you ensure web accessibility?", a: "Accessibility practices:<ul><li>Semantic HTML structure</li><li>ARIA labels and roles</li><li>Keyboard navigation support</li><li>Color contrast compliance</li><li>Screen reader testing</li></ul>"},
+        {q: "Describe a time you mentored someone.", a: "Mentoring approach:<ul><li>Assess current skill level</li><li>Set clear learning goals</li><li>Provide hands-on guidance</li><li>Encourage questions and experimentation</li><li>Give constructive feedback</li></ul>"},
+        {q: "How do you handle technical debt?", a: "Managing technical debt:<ul><li>Document and prioritize debt items</li><li>Allocate time in each sprint</li><li>Refactor during feature work when possible</li><li>Communicate impact to stakeholders</li><li>Prevent accumulation with good practices</li></ul>"},
+        {q: "What's your experience with Agile/Scrum?", a: "Agile involvement:<ul><li>Sprint planning and estimation</li><li>Daily standups and blockers</li><li>Sprint reviews and retrospectives</li><li>Collaborating with product owners</li><li>Adapting to changing requirements</li></ul>"},
+        {q: "How do you approach debugging production issues?", a: "Production debugging:<ul><li>Gather logs and error reports</li><li>Reproduce in staging environment</li><li>Use monitoring and profiling tools</li><li>Implement quick fixes for critical issues</li><li>Follow up with comprehensive solutions</li></ul>"},
+        {q: "What motivates you as a developer?", a: "Common motivations:<ul><li>Solving complex problems</li><li>Learning new technologies</li><li>Building products that help users</li><li>Collaborating with talented teams</li><li>Continuous improvement and growth</li></ul>"},
+        {q: "Where do you see yourself in 5 years?", a: "Career development:<ul><li>Advancing technical skills</li><li>Taking on more complex projects</li><li>Mentoring junior developers</li><li>Contributing to architectural decisions</li><li>Staying current with industry trends</li></ul>"}
       ]
     };
 
